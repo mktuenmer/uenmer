@@ -10,7 +10,7 @@ try{
 const $http=angular.element(document.body).injector().get('$http');
 const get=async u=>{const d=(await $http.get('/colegios/api/'+u)).data;if(d.errors&&d.errors.length)throw new Error(d.errors[0].custom_message||d.errors[0].message);return d.response||[]};
 const rpc=async b=>{const r=await fetch(URL+'/rest/v1/rpc/importar_tareas_idukay',{method:'POST',headers:{'Content-Type':'application/json',apikey:KEY,Authorization:'Bearer '+KEY},body:JSON.stringify(Object.assign({p_clave:CLAVE},b))});const t=await r.text();if(!r.ok)throw new Error(t.slice(0,240));return JSON.parse(t||'{}')};
-const ms=v=>{if(v===null||v===undefined||v==='')return'';const n=Number(v);if(!isFinite(n))return'';return n<1e11?n*1000:n};const txt=h=>{if(!h)return'';const d=new DOMParser().parseFromString(String(h).replace(/<br\s*\/?>/gi,'\n').replace(/<\/p>/gi,'\n'),'text/html');return(d.body.textContent||'').replace(/\n{3,}/g,'\n\n').trim().slice(0,3000)};
+const ms=v=>{if(v===null||v===undefined||v==='')return'';const n=Number(v);if(!isFinite(n))return'';return n<1e11?n*1000:n};const txt=h=>{if(!h)return'';const d=new DOMParser().parseFromString(String(h).replace(/<br\s*\/?>/gi,'\n').replace(/<\/(p|div|li|h[1-6]|tr|ul|ol|blockquote)>/gi,'\n').replace(/<li[^>]*>/gi,'• '),'text/html');return(d.body.textContent||'').replace(/\n{3,}/g,'\n\n').trim().slice(0,3000)};
 msg('Leyendo clases de Idukay…');
 const pop=encodeURIComponent(JSON.stringify({subject:'name',teacher:'relational_data.name',students:{user:'id_card'}}));
 const cs=await get('courses?populate='+pop+'&select=subject+teacher+students');
