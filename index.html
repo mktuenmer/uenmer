@@ -16,15 +16,17 @@
     <link rel="icon" type="image/png" sizes="192x192" href="/uenmer/icon-192.png" />
     <link rel="manifest" href="/uenmer/manifest.json" />
     <style id="expo-reset">
-      html, body { height: 100%; background: #00227E; }
-      body { overflow: hidden; }
-      #root { display: flex; height: 100%; flex: 1; }
+      /* iPhone (agregada a inicio): 100% de alto queda más corto que la pantalla y deja ver el fondo azul
+         como una franja bajo la barra de íconos. Se fija la app a los cuatro bordes reales de la pantalla. */
+      html, body { margin: 0; padding: 0; height: 100%; background: #00227E; overscroll-behavior: none; }
+      body { position: fixed; top: 0; right: 0; bottom: 0; left: 0; overflow: hidden; }
+      #root { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: flex; flex-direction: column; }
     </style>
   <meta name="theme-color" content="#00227E">
 <link rel="icon" href="/uenmer/favicon.ico"/></head>
   <body>
     <noscript>Activa JavaScript para usar la app UENMER.</noscript>
     <div id="root"></div>
-  <script src="/uenmer/_expo/static/js/web/__expo-metro-runtime-8c088df87a31e4e6accd81c554ec290d.js" defer></script><script src="/uenmer/_expo/static/js/web/__common-105229df159fb8b492095fa56a00f61d.js" defer></script><script src="/uenmer/_expo/static/js/web/entry-c87db5cf651b1594b1d75bdb0d5b193e.js" defer></script>
+  <script src="/uenmer/_expo/static/js/web/__expo-metro-runtime-8c088df87a31e4e6accd81c554ec290d.js" defer></script><script src="/uenmer/_expo/static/js/web/__common-105229df159fb8b492095fa56a00f61d.js" defer></script><script src="/uenmer/_expo/static/js/web/entry-f3914ab1b59a8ae1a755735c7b45562d.js" defer></script>
 </body>
 </html>
