@@ -38,7 +38,8 @@
         var revisar = function () {
           var mio = actual();
           if (!mio) return;
-          fetch("/uenmer/index.html?v=" + Date.now(), { cache: "no-store" })
+          var base = location.pathname.indexOf("/uenmer") === 0 ? "/uenmer" : "";
+          fetch(base + "/index.html?v=" + Date.now(), { cache: "no-store" })
             .then(function (r) { return r.ok ? r.text() : ""; })
             .then(function (html) {
               var m = html.match(/entry-[a-z0-9]+\.js/);
@@ -58,6 +59,6 @@
         setInterval(revisar, 5 * 60 * 1000);
       })();
     </script>
-  <script src="/uenmer/_expo/static/js/web/__expo-metro-runtime-8c088df87a31e4e6accd81c554ec290d.js" defer></script><script src="/uenmer/_expo/static/js/web/__common-3c6a0c99a33425669eef81fa7e35c92b.js" defer></script><script src="/uenmer/_expo/static/js/web/entry-1cfaa862ab33ebc2f3790496df5d0b85.js" defer></script>
+  <script src="/uenmer/_expo/static/js/web/__expo-metro-runtime-8c088df87a31e4e6accd81c554ec290d.js" defer></script><script src="/uenmer/_expo/static/js/web/__common-dd709557b1305abc05e45f6db94daa78.js" defer></script><script src="/uenmer/_expo/static/js/web/entry-1cfaa862ab33ebc2f3790496df5d0b85.js" defer></script>
 </body>
 </html>

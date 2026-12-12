@@ -1,5 +1,5 @@
 /* Service worker de la versión web UENMER: recibe las notificaciones push (iPhone agregado a inicio y navegadores). */
-const BASE = "/uenmer";
+const BASE = self.location.pathname.replace(/\/sw\.js$/, ""); // "/uenmer" o "" (raíz)
 
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
