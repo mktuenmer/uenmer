@@ -10,7 +10,7 @@ try{
 const $http=angular.element(document.body).injector().get('$http');
 const get=async u=>{const d=(await $http.get('/colegios/api/'+u)).data;if(d.errors&&d.errors.length)throw new Error(d.errors[0].custom_message||d.errors[0].message);return d.response||[]};
 const rpc=async b=>{const r=await fetch(URL+'/rest/v1/rpc/importar_tareas_idukay',{method:'POST',headers:{'Content-Type':'application/json',apikey:KEY,Authorization:'Bearer '+KEY},body:JSON.stringify(Object.assign({p_clave:CLAVE},b))});const t=await r.text();if(!r.ok)throw new Error(t.slice(0,240));return JSON.parse(t||'{}')};
-const txt=h=>{if(!h)return'';const d=new DOMParser().parseFromString(String(h).replace(/<br\s*\/?>/gi,'\n').replace(/<\/p>/gi,'\n'),'text/html');return(d.body.textContent||'').replace(/\n{3,}/g,'\n\n').trim().slice(0,3000)};
+const ms=v=>{if(v===null||v===undefined||v==='')return'';const n=Number(v);if(!isFinite(n))return'';return n<1e11?n*1000:n};const txt=h=>{if(!h)return'';const d=new DOMParser().parseFromString(String(h).replace(/<br\s*\/?>/gi,'\n').replace(/<\/p>/gi,'\n'),'text/html');return(d.body.textContent||'').replace(/\n{3,}/g,'\n\n').trim().slice(0,3000)};
 msg('Leyendo clases de Idukay…');
 const pop=encodeURIComponent(JSON.stringify({subject:'name',teacher:'relational_data.name',students:{user:'id_card'}}));
 const cs=await get('courses?populate='+pop+'&select=subject+teacher+students');
@@ -19,7 +19,7 @@ const clases=cs.map(c=>{const cl=(c.students||[]).map(s=>{const k=s&&s.user&&s.u
 await rpc({p_clases:clases});
 const tareas=[];let hechas=0;
 const cola=cs.slice();
-const trabajador=async()=>{while(cola.length){const c=cola.shift();const ts=await get('course_tasks?course='+c._id);for(const t of ts){tareas.push({id:t._id,clase:c._id,nombre:t.name||'Tarea',descripcion:txt(t.description),inicio:t.start_date||'',entrega:t.due_date||'',modificado:t.modified_on||'',adjuntos:(t.attachments||[]).map(a=>({nombre:a.name})),estudiantes:(t.students||[]).map(s=>({cedula:ced[s.student],done:!!s.done,progreso:!!s.in_progress})).filter(s=>s.cedula)})}hechas++;if(hechas%10===0)msg('Leyendo tareas… '+hechas+'/'+cs.length+' clases')}};
+const trabajador=async()=>{while(cola.length){const c=cola.shift();const ts=await get('course_tasks?course='+c._id);for(const t of ts){tareas.push({id:t._id,clase:c._id,nombre:t.name||'Tarea',descripcion:txt(t.description),inicio:ms(t.start_date),entrega:ms(t.due_date),modificado:ms(t.modified_on),adjuntos:(t.attachments||[]).map(a=>({nombre:a.name})),estudiantes:(t.students||[]).map(s=>({cedula:ced[s.student],done:!!s.done,progreso:!!s.in_progress})).filter(s=>s.cedula)})}hechas++;if(hechas%10===0)msg('Leyendo tareas… '+hechas+'/'+cs.length+' clases')}};
 await Promise.all([1,2,3,4,5].map(trabajador));
 let nuevas=0;
 for(let i=0;i<tareas.length;i+=50){msg('Enviando a la app… '+Math.min(i+50,tareas.length)+'/'+tareas.length+' tareas');const r=await rpc({p_tareas:tareas.slice(i,i+50)});nuevas+=r.nuevas||0}
