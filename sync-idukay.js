@@ -1,0 +1,29 @@
+/* Sincronización de tareas Idukay → app UENMER. La carga el marcador «⭐ Sincronizar UENMER» dentro de Idukay. */
+(async()=>{
+const CLAVE=window.__UENMER_CLAVE||'',URL='https://fhncssmagvwouqmhmfai.supabase.co',KEY='sb_publishable_vLbGZ9IVKmK9g8NKu-lWZA_spPR2Qjo';if(window.__UENMER_CORRIENDO)return;window.__UENMER_CORRIENDO=1;
+const caja=document.createElement('div');
+caja.style.cssText='position:fixed;z-index:2147483647;top:16px;right:16px;background:#00227E;color:#fff;padding:14px 18px;border-radius:14px;font:600 14px/1.4 sans-serif;box-shadow:0 8px 28px rgba(0,0,0,.35);max-width:340px';
+document.body.appendChild(caja);
+const msg=(t,fin)=>{caja.textContent='UENMER · '+t;if(fin)setTimeout(()=>caja.remove(),15000)};
+if(!/idukay\.net/.test(location.host)||!window.angular){msg('Abre Idukay (idukay.net/colegios), inicia sesión y vuelve a tocar el botón.',1);return}
+try{
+const $http=angular.element(document.body).injector().get('$http');
+const get=async u=>{const d=(await $http.get('/colegios/api/'+u)).data;if(d.errors&&d.errors.length)throw new Error(d.errors[0].custom_message||d.errors[0].message);return d.response||[]};
+const rpc=async b=>{const r=await fetch(URL+'/rest/v1/rpc/importar_tareas_idukay',{method:'POST',headers:{'Content-Type':'application/json',apikey:KEY,Authorization:'Bearer '+KEY},body:JSON.stringify(Object.assign({p_clave:CLAVE},b))});const t=await r.text();if(!r.ok)throw new Error(t.slice(0,240));return JSON.parse(t||'{}')};
+const txt=h=>{if(!h)return'';const d=new DOMParser().parseFromString(String(h).replace(/<br\s*\/?>/gi,'\n').replace(/<\/p>/gi,'\n'),'text/html');return(d.body.textContent||'').replace(/\n{3,}/g,'\n\n').trim().slice(0,3000)};
+msg('Leyendo clases de Idukay…');
+const pop=encodeURIComponent(JSON.stringify({subject:'name',teacher:'relational_data.name',students:{user:'id_card'}}));
+const cs=await get('courses?populate='+pop+'&select=subject+teacher+students');
+const ced={};
+const clases=cs.map(c=>{const cl=(c.students||[]).map(s=>{const k=s&&s.user&&s.user.id_card;if(k)ced[s._id]=k;return k}).filter(Boolean);const n=c.teacher&&c.teacher.relational_data&&c.teacher.relational_data.name;return{id:c._id,asignatura:(c.subject&&c.subject.name)||'',docente:n?(n.order||n.show||''):'',cedulas:cl}});
+await rpc({p_clases:clases});
+const tareas=[];let hechas=0;
+const cola=cs.slice();
+const trabajador=async()=>{while(cola.length){const c=cola.shift();const ts=await get('course_tasks?course='+c._id);for(const t of ts){tareas.push({id:t._id,clase:c._id,nombre:t.name||'Tarea',descripcion:txt(t.description),inicio:t.start_date||'',entrega:t.due_date||'',modificado:t.modified_on||'',adjuntos:(t.attachments||[]).map(a=>({nombre:a.name})),estudiantes:(t.students||[]).map(s=>({cedula:ced[s.student],done:!!s.done,progreso:!!s.in_progress})).filter(s=>s.cedula)})}hechas++;if(hechas%10===0)msg('Leyendo tareas… '+hechas+'/'+cs.length+' clases')}};
+await Promise.all([1,2,3,4,5].map(trabajador));
+let nuevas=0;
+for(let i=0;i<tareas.length;i+=50){msg('Enviando a la app… '+Math.min(i+50,tareas.length)+'/'+tareas.length+' tareas');const r=await rpc({p_tareas:tareas.slice(i,i+50)});nuevas+=r.nuevas||0}
+const fin=await rpc({p_fin:true,p_ids:tareas.map(t=>t.id)});
+msg('✅ Listo: '+fin.tareas+' tareas de '+cs.length+' clases ('+nuevas+' nuevas).'+(fin.sin_curso?' '+fin.sin_curso+' sin curso vinculado.':''),1);
+}catch(e){msg('❌ No se pudo sincronizar: '+(e&&e.message||e),1)}finally{window.__UENMER_CORRIENDO=0}
+})()
