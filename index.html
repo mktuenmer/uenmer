@@ -27,6 +27,37 @@
   <body>
     <noscript>Activa JavaScript para usar la app UENMER.</noscript>
     <div id="root"></div>
+    <script>
+      /* Actualización automática: si se publicó una versión nueva, la app se recarga sola
+         (GitHub Pages y el iPhone «agregado a inicio» pueden seguir mostrando la versión anterior). */
+      (function () {
+        var actual = function () {
+          var s = document.querySelector('script[src*="/entry-"]');
+          return s ? s.getAttribute("src").split("/").pop() : null;
+        };
+        var revisar = function () {
+          var mio = actual();
+          if (!mio) return;
+          fetch("/uenmer/index.html?v=" + Date.now(), { cache: "no-store" })
+            .then(function (r) { return r.ok ? r.text() : ""; })
+            .then(function (html) {
+              var m = html.match(/entry-[a-z0-9]+\.js/);
+              if (!m || m[0] === mio) return;
+              var k = "uenmer-recarga-" + m[0];
+              var n = +(sessionStorage.getItem(k) || 0);
+              if (n >= 2) return; // evita recargar en bucle si el navegador insiste en la copia vieja
+              sessionStorage.setItem(k, String(n + 1));
+              var u = new URL(location.href);
+              u.searchParams.set("v", String(Date.now())); // salta la copia guardada de la página
+              location.replace(u.toString());
+            })
+            .catch(function () {});
+        };
+        window.addEventListener("load", function () { setTimeout(revisar, 3000); });
+        document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") revisar(); });
+        setInterval(revisar, 5 * 60 * 1000);
+      })();
+    </script>
   <script src="/uenmer/_expo/static/js/web/__expo-metro-runtime-8c088df87a31e4e6accd81c554ec290d.js" defer></script><script src="/uenmer/_expo/static/js/web/__common-d9c469fc684e4aa7dbb94c533da409c7.js" defer></script><script src="/uenmer/_expo/static/js/web/entry-394621de727ca061fdc75a75cafcbbf2.js" defer></script>
 </body>
 </html>
