@@ -24,6 +24,19 @@ await Promise.all([1,2,3,4,5].map(trabajador));
 let nuevas=0;
 for(let i=0;i<tareas.length;i+=50){msg('Enviando a la app… '+Math.min(i+50,tareas.length)+'/'+tareas.length+' tareas');const r=await rpc({p_tareas:tareas.slice(i,i+50)});nuevas+=r.nuevas||0}
 const fin=await rpc({p_fin:true,p_ids:tareas.map(t=>t.id)});
-msg('✅ Listo: '+fin.tareas+' tareas de '+cs.length+' clases ('+nuevas+' nuevas).'+(fin.sin_curso?' '+fin.sin_curso+' sin curso vinculado.':''),1);
+let inicial='';
+try{msg('Revisando mensajes «TAREA:» de Inicial…');
+const est={};cs.forEach(c=>(c.students||[]).forEach(s=>{if(s.user&&s.user.id_card)est[s._id]=s.user.id_card}));
+const padre={};
+cs.forEach(c=>(c.students||[]).forEach(s=>(s.relatives||[]).forEach(r=>{const k=est[s._id];if(k&&r.parent)(padre[r.parent]=padre[r.parent]||new Set()).add(k)})));
+const sp=encodeURIComponent(JSON.stringify({name:'Asunto',property:'subject',selected:true}));
+const limite=Date.now()-14*864e5;
+const ms0=(await get('notifications_inbox?__page=1&__per_page=50&__search_properties='+sp+'&global_search=TAREA&__sort='+encodeURIComponent('{"date":"desc"}')+'&populate='+encodeURIComponent(JSON.stringify({sender:'name surname second_name second_surname'}))+'&select=subject+content+date+sender+recipients')).filter(m=>/^\s*tarea\s*:/i.test(m.subject||'')&&(ms(m.date)||0)>limite);
+const perfiles={};const us=[...new Set(ms0.flatMap(m=>(m.recipients||[]).map(r=>r.user)))];
+for(let i=0;i<us.length;i+=100)(await get('users_profiles_data?'+us.slice(i,i+100).map(u=>'users='+u).join('&'))).forEach(u=>perfiles[u._id]=u.profiles||[]);
+const mensajes=ms0.map(m=>{const ced=new Set();(m.recipients||[]).forEach(r=>(perfiles[r.user]||[]).forEach(p=>{if(p.collection_name==='parents'&&padre[p._id])padre[p._id].forEach(k=>ced.add(k));if(p.collection_name==='students'&&est[p._id])ced.add(est[p._id])}));const s=m.sender||{};return{id:m._id,asunto:m.subject,cuerpo:txt(m.content),fecha:ms(m.date),remitente:[s.surname,s.second_surname,s.name,s.second_name].filter(Boolean).join(' '),cedulas:[...ced]}}).filter(m=>m.cedulas.length);
+if(mensajes.length){const r=await fetch(URL+'/rest/v1/rpc/importar_mensajes_inicial',{method:'POST',headers:{'Content-Type':'application/json',apikey:KEY,Authorization:'Bearer '+KEY},body:JSON.stringify({p_clave:CLAVE,p_mensajes:mensajes})});const t=await r.text();if(!r.ok)throw new Error(t.slice(0,200));const j=JSON.parse(t||'{}');inicial=' Inicial: '+(j.tareas||0)+' por mensajería.'}
+}catch(e){inicial=' (Mensajes de Inicial: '+(e&&e.message||e)+')'}
+msg('✅ Listo: '+fin.tareas+' tareas de '+cs.length+' clases ('+nuevas+' nuevas).'+inicial+(fin.sin_curso?' '+fin.sin_curso+' sin curso vinculado.':''),1);
 }catch(e){msg('❌ No se pudo sincronizar: '+(e&&e.message||e),1)}finally{window.__UENMER_CORRIENDO=0}
 })()
