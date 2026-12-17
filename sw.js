@@ -28,8 +28,8 @@ self.addEventListener("notificationclick", (e) => {
     for (const v of ventanas) {
       if (v.url.includes(BASE)) {
         await v.focus();
-        try { await v.navigate(destino); } catch { /* la app ya está abierta */ }
-        return;
+        try { const r = await v.navigate(destino); if (r) return; } catch { /* iPhone: navigate no disponible */ }
+        break;
       }
     }
     await self.clients.openWindow(destino);
