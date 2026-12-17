@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no, viewport-fit=cover" />
+    <title>UENMER</title>
+    <meta name="description" content="App oficial de la Unidad Educativa Nuestro Mundo Eco Río (Riobamba)" />
+    <meta name="theme-color" content="#00227E" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="UENMER" />
+    <meta name="application-name" content="UENMER" />
+    <link rel="apple-touch-icon" href="/uenmer/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/uenmer/icon-192.png" />
+    <link rel="manifest" href="/uenmer/manifest.json" />
+    <style id="expo-reset">
+      /* iPhone (agregada a inicio): 100% de alto queda más corto que la pantalla y deja ver el fondo azul
+         como una franja bajo la barra de íconos. Se fija la app a los cuatro bordes reales de la pantalla. */
+      html, body { margin: 0; padding: 0; height: 100%; background: #00227E; overscroll-behavior: none; }
+      body { position: fixed; top: 0; right: 0; bottom: 0; left: 0; overflow: hidden; }
+      #root { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: flex; flex-direction: column; }
+    </style>
+  <meta name="theme-color" content="#00227E">
+<link rel="icon" href="/uenmer/favicon.ico"/></head>
+  <body>
+    <noscript>Activa JavaScript para usar la app UENMER.</noscript>
+    <div id="root"></div>
+    <script>
+      /* Actualización automática: si se publicó una versión nueva, la app se recarga sola
+         (GitHub Pages y el iPhone «agregado a inicio» pueden seguir mostrando la versión anterior). */
+      (function () {
+        var actual = function () {
+          var s = document.querySelector('script[src*="/entry-"]');
+          return s ? s.getAttribute("src").split("/").pop() : null;
+        };
+        var revisar = function () {
+          var mio = actual();
+          if (!mio) return;
+          var base = location.pathname.indexOf("/uenmer") === 0 ? "/uenmer" : "";
+          fetch(base + "/index.html?v=" + Date.now(), { cache: "no-store" })
+            .then(function (r) { return r.ok ? r.text() : ""; })
+            .then(function (html) {
+              var m = html.match(/entry-[a-z0-9]+\.js/);
+              if (!m || m[0] === mio) return;
+              var k = "uenmer-recarga-" + m[0];
+              var n = +(sessionStorage.getItem(k) || 0);
+              if (n >= 2) return; // evita recargar en bucle si el navegador insiste en la copia vieja
+              sessionStorage.setItem(k, String(n + 1));
+              var u = new URL(location.href);
+              u.searchParams.set("v", String(Date.now())); // salta la copia guardada de la página
+              location.replace(u.toString());
+            })
+            .catch(function () {});
+        };
+        window.addEventListener("load", function () { setTimeout(revisar, 3000); });
+        document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") revisar(); });
+        setInterval(revisar, 5 * 60 * 1000);
+      })();
+    </script>
+  <script src="/uenmer/_expo/static/js/web/__expo-metro-runtime-8c088df87a31e4e6accd81c554ec290d.js" defer></script><script src="/uenmer/_expo/static/js/web/__common-22f5286671d6466ba4a792f9060f2c14.js" defer></script><script src="/uenmer/_expo/static/js/web/entry-9ab49232c6b4eb44ce9d2e17b0364033.js" defer></script>
+</body>
+</html>
