@@ -19,7 +19,7 @@ const clases=cs.map(c=>{const cl=(c.students||[]).map(s=>{const k=s&&s.user&&s.u
 await rpc({p_clases:clases});
 const tareas=[];let hechas=0;
 const cola=cs.slice();
-const trabajador=async()=>{while(cola.length){const c=cola.shift();const ts=await get('course_tasks?course='+c._id);for(const t of ts){tareas.push({id:t._id,clase:c._id,nombre:t.name||'Tarea',descripcion:txt(t.description),inicio:ms(t.start_date),entrega:ms(t.due_date),modificado:ms(t.modified_on),adjuntos:(t.attachments||[]).map(a=>({nombre:a.name})),estudiantes:(t.students||[]).map(s=>({cedula:ced[s.student],done:!!s.done||(s.attachments||[]).length>0,progreso:!!s.in_progress})).filter(s=>s.cedula)})}hechas++;if(hechas%10===0)msg('Leyendo tareas… '+hechas+'/'+cs.length+' clases')}};
+const trabajador=async()=>{while(cola.length){const c=cola.shift();const ts=await get('course_tasks?course='+c._id);for(const t of ts){tareas.push({id:t._id,clase:c._id,nombre:t.name||'Tarea',descripcion:txt(t.description),inicio:ms(t.start_date),entrega:ms(t.due_date),modificado:ms(t.modified_on),adjuntos:(t.attachments||[]).map(a=>({nombre:a.name})),estudiantes:(t.students||[]).map(s=>({cedula:ced[s.student],done:!!s.done,progreso:!!s.in_progress})).filter(s=>s.cedula)})}hechas++;if(hechas%10===0)msg('Leyendo tareas… '+hechas+'/'+cs.length+' clases')}};
 await Promise.all([1,2,3,4,5].map(trabajador));
 let nuevas=0;
 for(let i=0;i<tareas.length;i+=50){msg('Enviando a la app… '+Math.min(i+50,tareas.length)+'/'+tareas.length+' tareas');const r=await rpc({p_tareas:tareas.slice(i,i+50)});nuevas+=r.nuevas||0}
